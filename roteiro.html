@@ -68,12 +68,9 @@
   .copy { font-size: 15px; font-weight: 700; background: #fff; border: 1.5px solid var(--ink); border-radius: 12px;
     min-height: 44px; padding: 8px 16px; margin: 0 0 12px; display: inline-flex; align-items: center; cursor: pointer; }
   .copy:hover { background: var(--ink); color: #fff; }
-  ol.stories { padding-left: 22px; display: grid; gap: 8px; font-size: 16px; }
   .check { padding-left: 0; }
   .check li { list-style: none; position: relative; padding-left: 30px; }
   .check li::before { content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 5px; }
-  .mkt { margin-top: 56px; padding-top: 4px; border-top: 2px dashed var(--rule); }
-  .mkt > p { font-size: 14px; margin-top: 14px; }
   .next { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .next a { display: block; background: var(--soft); border-radius: 16px; padding: 14px 18px; text-decoration: none; font-size: 15px; line-height: 1.35; }
   .next a b { display: block; font-size: 17px; }
@@ -126,7 +123,6 @@
 
   const qs = new URLSearchParams(location.search);
   const want = qs.get("d");
-  const MKT = qs.has("mkt"); // parte de divulgação, só para a Fernanda
   const i = Math.max(0, ENCONTROS.findIndex(e => e.date === want));
   const e = ENCONTROS[i], prev = ENCONTROS[i - 1], next = ENCONTROS[i + 1];
   document.title = `${e.short} | Roteiro · Engenheiras em Campo`;
@@ -140,16 +136,12 @@
       `Objetivo: ${e.obj}`, "", "ABERTURA (fala sugerida)", e.abre, "",
       "CONTEÚDO", ...e.blocos.flatMap(b => [`${b.t} (${b.min} min)`, ...b.pts.map(p => `• ${p}`)]), "",
       `Pergunta para o público: ${e.pergunta}`, `Dinâmica: ${e.dinamica}`, `A participante leva: ${e.leva}`, "",
-      ...(MKT ? ["", "LEGENDA DO POST", e.legenda, e.tags, "",
-        "STORIES", ...e.stories.map((s, k) => `${k + 1}. ${s}`), "",
-        "CONVITE PARA WHATSAPP", e.whats] : []),
+
     ].join("\n");
   }
 
   const copies = {};
 
-  copies.legenda = `${e.legenda}\n\n${e.tags}`;
-  copies.whats = e.whats;
   copies.abre = e.abre;
 
   document.getElementById("doc").innerHTML = `
@@ -181,28 +173,11 @@
       <div class="box"><h3>Convidada sugerida</h3><p>${esc(e.convidada)}</p></div>
     </div>
 
-    ${MKT ? `<div class="mkt">
-    <p>Parte de divulgação, só aparece com &amp;mkt no link.</p>
-    <h2><span>05</span>Legenda do post</h2>
-    <button class="copy" data-copy="legenda">Copiar a legenda</button>
-    <div class="caption">${esc(e.legenda)}<div class="tags">${esc(e.tags)}</div></div>
 
-    <h2><span>06</span>Stories</h2>
-    <ol class="stories">${e.stories.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-
-    <h2><span>07</span>Convite para WhatsApp</h2>
-    <button class="copy" data-copy="whats">Copiar o convite</button>
-    <div class="caption">${esc(e.whats)}</div>
-
-    <h2><span>08</span>Cronograma de divulgação</h2>
-    <table>${PADRAO.divulgacao.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
-
-    <h2><span>09</span>Checklist de produção</h2>
-    <ul class="check">${PADRAO.checklist.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
 
     <div class="next">
-      ${prev ? `<a href="?d=${prev.date}${MKT ? "&mkt" : ""}">← Anterior<b>${esc(prev.short)}</b></a>` : ""}
-      ${next ? `<a class="r" href="?d=${next.date}${MKT ? "&mkt" : ""}">Próximo →<b>${esc(next.short)}</b></a>` : ""}
+      ${prev ? `<a href="?d=${prev.date}">← Anterior<b>${esc(prev.short)}</b></a>` : ""}
+      ${next ? `<a class="r" href="?d=${next.date}">Próximo →<b>${esc(next.short)}</b></a>` : ""}
     </div>
     <p class="foot">Roteiro sugerido para a Engenheira Brenda Rocha adaptar. Datas, convidadas e dados técnicos devem ser confirmados antes do encontro.</p>`;
 
