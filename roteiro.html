@@ -121,6 +121,7 @@
   let _montado = false, _chamadas = 0;
   EDICAO.init({ cal: "apes", script: SCRIPT_EDICAO, itens: ENCONTROS, idDe: t => t.date,
     tituloDe: t => `${t.date.split("-").reverse().join("/")} · ${t.short}`, campos: [{ k: "date", tipo: "data" }, { k: "pres", tipo: "bool" }],
+    novo: { pres: false, short: "", title: "", convidada: "A definir", obj: "", abre: "", blocos: [], pergunta: "", dinamica: "", leva: "", fecha: "", legenda: "", stories: "", whats: "", tags: [] },
     aoMudar: () => { if (_montado || ++_chamadas < 2) return; _montado = true; ENCONTROS.sort((a, b) => a.date.localeCompare(b.date)); montar(); } });
 function montar() {
   const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
