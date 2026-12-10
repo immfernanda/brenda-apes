@@ -118,10 +118,10 @@
 <script>
   // URL /exec do Apps Script (a mesma do calendário)
   const SCRIPT_EDICAO = "https://script.google.com/macros/s/AKfycbxrd2YiS-LSCQcEnbyI-sTm5_1Xy_jt9AYrCP7kn2cecQLkqN4hN_2TveqekF0_uegw/exec";
-  let _montado = false;
+  let _montado = false, _chamadas = 0;
   EDICAO.init({ cal: "apes", script: SCRIPT_EDICAO, itens: ENCONTROS, idDe: t => t.date,
     tituloDe: t => `${t.date.split("-").reverse().join("/")} · ${t.short}`, campos: [{ k: "date", tipo: "data" }, { k: "pres", tipo: "bool" }],
-    aoMudar: () => { if (_montado) return; _montado = true; ENCONTROS.sort((a, b) => a.date.localeCompare(b.date)); montar(); } });
+    aoMudar: () => { if (_montado || ++_chamadas < 2) return; _montado = true; ENCONTROS.sort((a, b) => a.date.localeCompare(b.date)); montar(); } });
 function montar() {
   const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const DIAS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
