@@ -278,6 +278,7 @@
 <div class="pop" id="pop" tabindex="-1" role="dialog" aria-modal="false" aria-labelledby="popTitle" hidden></div>
 
 <script src="roteiros.js"></script>
+<script src="edicao.js"></script>
 <script>
   const YEAR = 2027;
   const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -304,7 +305,7 @@
   const T = ENCONTROS; // dados em roteiros.js
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  const NEXT = T.find(t => dateOf(t.date) >= now) || T[T.length - 1];
+  let NEXT = T.find(t => dateOf(t.date) >= now) || T[T.length - 1];
   let view = dateOf(NEXT.date).getMonth();
   let filter = "all";
   let openDate = null;
@@ -417,7 +418,8 @@
         <a class="btn solid" href="${roteiro(t)}">Abrir roteiro</a>
         <a class="btn line" href="${gcal(t)}" target="_blank" rel="noopener">Google Agenda</a>
         <button class="btn line" id="popIcs">Salvar no celular</button>
-      </div>`;
+        ${EDICAO.botao(t, "Editar")}
+      </div>${EDICAO.selo(t)}`;
     pop.hidden = false;
     if (matchMedia("(max-width: 700px)").matches) scrim.hidden = false;
     else place(cell);
@@ -474,6 +476,37 @@
   $("next-m").onclick = () => view < 11 && go(view + 1);
 
   renderNext(); go(view); renderStrip(); renderGrid(); renderYear();
+
+  // ---- Edição compartilhada (Brenda e Fernanda) ----
+  // URL /exec do Apps Script da planilha "Edições dos calendários 2027"; "local" = teste só neste navegador
+  const SCRIPT_EDICAO = "https://script.google.com/macros/s/AKfycbxrd2YiS-LSCQcEnbyI-sTm5_1Xy_jt9AYrCP7kn2cecQLkqN4hN_2TveqekF0_uegw/exec";
+  EDICAO.init({
+    cal: "apes",
+    script: SCRIPT_EDICAO,
+    itens: T,
+    idDe: t => t.date,
+    tituloDe: t => `${t.date.split("-").reverse().join("/")} · ${t.short}`,
+    campos: [
+      { k: "date", label: "Data", tipo: "data" },
+      { k: "pres", label: "Formato", tipo: "bool", opcoes: [["false", "Online"], ["true", "Presencial em Curitiba"]] },
+      { k: "short", label: "Nome curto (aparece no calendário)", tipo: "texto" },
+      { k: "title", label: "Título completo", tipo: "texto" },
+      { k: "convidada", label: "Convidada", tipo: "texto" },
+      { k: "obj", label: "Objetivo", tipo: "longo" },
+      { k: "abre", label: "Fala de abertura", tipo: "longo" },
+      { k: "pergunta", label: "Pergunta para o público", tipo: "longo" },
+      { k: "dinamica", label: "Dinâmica", tipo: "longo" },
+      { k: "leva", label: "A participante leva", tipo: "longo" },
+    ],
+    aoMudar: () => {
+      T.sort((a, b) => a.date.localeCompare(b.date));
+      NEXT = T.find(t => dateOf(t.date) >= now) || T[T.length - 1];
+      const aberto = openDate && T.find(t => t._id === openDate || t.date === openDate);
+      close(true);
+      renderNext(); renderStrip(); renderGrid(); renderYear();
+      if (aberto) { go(dateOf(aberto.date).getMonth()); open(aberto.date); }
+    },
+  });
 
   // Link direto para um encontro: ?d=2027-01-13
   const qd = new URLSearchParams(location.search).get("d");

@@ -114,7 +114,15 @@
 <main class="paper" id="doc"></main>
 
 <script src="roteiros.js"></script>
+<script src="edicao.js"></script>
 <script>
+  // URL /exec do Apps Script (a mesma do calendário)
+  const SCRIPT_EDICAO = "https://script.google.com/macros/s/AKfycbxrd2YiS-LSCQcEnbyI-sTm5_1Xy_jt9AYrCP7kn2cecQLkqN4hN_2TveqekF0_uegw/exec";
+  let _montado = false;
+  EDICAO.init({ cal: "apes", script: SCRIPT_EDICAO, itens: ENCONTROS, idDe: t => t.date,
+    tituloDe: t => `${t.date.split("-").reverse().join("/")} · ${t.short}`, campos: [{ k: "date", tipo: "data" }, { k: "pres", tipo: "bool" }],
+    aoMudar: () => { if (_montado) return; _montado = true; ENCONTROS.sort((a, b) => a.date.localeCompare(b.date)); montar(); } });
+function montar() {
   const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const DIAS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
   const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -186,6 +194,7 @@
     navigator.clipboard && navigator.clipboard.writeText(copies[b.dataset.copy]).then(() => flash(b)));
   document.getElementById("copyAll").onclick = ev =>
     navigator.clipboard && navigator.clipboard.writeText(text()).then(() => flash(ev.target));
+}
 </script>
 </body>
 </html>
